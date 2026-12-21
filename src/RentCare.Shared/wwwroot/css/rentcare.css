@@ -598,3 +598,10 @@ button.m-row { width: 100%; background: none; border-left: 0; border-right: 0; b
 .m-vertical-steps .progress-steps { flex-direction: column; gap: 0; }
 .m-offline { background: var(--rc-amber-soft); color: #7a4706; font-size: 12.5px; padding: 6px 16px; text-align: center; }
 @media (min-width: 561px) { .m-app { border-left: 1px solid var(--rc-border); border-right: 1px solid var(--rc-border); } }
+
+/* ---------- Fixes ---------- */
+.chart-bar-row .track, .chart-bar-row .fill { display: block; }
+h1:focus, h1:focus-visible { outline: none; }
+.app-shell { background: linear-gradient(to right, #4a0717 0, #4a0717 var(--rc-sidebar-w), var(--rc-bg) var(--rc-sidebar-w)); }
+@media (max-width: 900px) { .app-shell { background: var(--rc-bg); } }
+.meter > span { background: linear-gradient(90deg, #ec8499, #d1305f); }
