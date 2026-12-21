@@ -1,45 +1,29 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 
+    <!--
+      RentCare mobile app (.NET MAUI Blazor Hybrid) for tenants and maintenance workers.
+      Default target: Windows (works with the "maui-windows" workload only).
+      Android / iOS / Mac Catalyst: build with  -p:RentCareAllPlatforms=true  after installing the "maui" workload
+      and the Android SDK / Xcode (see docs/DEVELOPMENT_SETUP.md).
+    -->
     <PropertyGroup>
-        <TargetFrameworks>net10.0-android</TargetFrameworks>
-        <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
-        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
-
-        <!-- Note for MacCatalyst:
-            The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
-            When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
-            The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
-            either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
-        <!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">net10.0-windows10.0.19041.0</TargetFrameworks>
+        <TargetFrameworks Condition="'$(RentCareAllPlatforms)' == 'true'">$(TargetFrameworks);net10.0-android</TargetFrameworks>
+        <TargetFrameworks Condition="'$(RentCareAllPlatforms)' == 'true' and !$([MSBuild]::IsOSPlatform('linux'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
 
         <OutputType>Exe</OutputType>
         <RootNamespace>RentCare.Mobile</RootNamespace>
         <UseMaui>true</UseMaui>
         <SingleProject>true</SingleProject>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <!-- Disable MAUI CSS handling so Blazor can handle it -->
         <EnableDefaultCssItems>false</EnableDefaultCssItems>
-        <Nullable>enable</Nullable>
-
-        <!-- Enable XAML source generation for faster build times and improved performance.
-             This generates C# code from XAML at compile time instead of runtime inflation.
-             To disable, remove this line.
-             For individual files, you can override by setting Inflator metadata:
-               <MauiXaml Update="MyPage.xaml" Inflator="Default" /> (reverts to defaults: Runtime for Debug, XamlC for Release)
-               <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
         <MauiXamlInflator>SourceGen</MauiXamlInflator>
+        <!-- MAUI packages use $(MauiVersion) from the workload, so this project opts out of central versions -->
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
 
-        <!-- Display name -->
-        <ApplicationTitle>RentCare.Mobile</ApplicationTitle>
-
-        <!-- App Identifier -->
-        <ApplicationId>com.companyname.rentcare.mobile</ApplicationId>
-
-        <!-- Versions -->
+        <ApplicationTitle>RentCare</ApplicationTitle>
+        <ApplicationId>com.rentcare.mobile</ApplicationId>
         <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
         <ApplicationVersion>1</ApplicationVersion>
-
-        <!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
         <WindowsPackageType>None</WindowsPackageType>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
@@ -50,20 +34,10 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- App Icon -->
-        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
-
-        <!-- Splash Screen -->
-        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
-
-        <!-- Images -->
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#800021" />
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#800021" BaseSize="128,128" />
         <MauiImage Include="Resources\Images\*" />
-        <MauiImage Update="Resources\Images\dotnet_bot.svg" BaseSize="168,208" />
-
-        <!-- Custom Fonts -->
         <MauiFont Include="Resources\Fonts\*" />
-
-        <!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
         <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
 
@@ -74,8 +48,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\RentCare.Shared\RentCare.Shared.csproj" />
-      <ProjectReference Include="..\RentCare.Infrastructure\RentCare.Infrastructure.csproj" />
+        <ProjectReference Include="..\RentCare.Shared\RentCare.Shared.csproj" />
+        <ProjectReference Include="..\RentCare.Infrastructure\RentCare.Infrastructure.csproj" />
+        <ProjectReference Include="..\RentCare.Infrastructure.Offline\RentCare.Infrastructure.Offline.csproj" />
     </ItemGroup>
 
 </Project>
